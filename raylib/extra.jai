@@ -96,37 +96,37 @@ strncpy :: (dest: *u8, src: *u8, n: s64) -> *u8 {
 
 // Macros for Begin/End pairs where the EndXXX Function is called automatically
 // at the end of the scope.
-PushDrawing :: () #expand {
+PushDrawing :: (cs := #scope_caller) {
     BeginDrawing();
-    `defer EndDrawing();
+    defer,scope(cs) EndDrawing();
 }
 
-PushMode2D :: (camera: Camera2D) #expand {
+PushMode2D :: (camera: Camera2D, cs := #scope_caller) {
     BeginMode2D(camera);
-    `defer EndMode2D();
+    defer,scope(cs) EndMode2D();
 }
 
-PushMode3D :: (camera: Camera3D) #expand {
+PushMode3D :: (camera: Camera3D, cs := #scope_caller) {
     BeginMode3D(camera);
-    `defer EndMode3D();
+    defer,scope(cs) EndMode3D();
 }
 
-PushTextureMode :: (target: RenderTexture2D) #expand {
+PushTextureMode :: (target: RenderTexture2D, cs := #scope_caller) {
     BeginTextureMode(target);
-    `defer EndTextureMode();
+    defer,scope(cs) EndTextureMode();
 }
 
-PushScissorMode :: (x: s32, y: s32, width: s32, height: s32) #expand {
+PushScissorMode :: (x: s32, y: s32, width: s32, height: s32, cs := #scope_caller) {
     BeginScissorMode(x, y, width, height);
-    `defer EndScissorMode();
+    defer,scope(cs) EndScissorMode();
 }
 
-PushShaderMode :: (shader: Shader) #expand {
+PushShaderMode :: (shader: Shader, cs := #scope_caller) {
     BeginShaderMode(shader);
-    `defer EndShaderMode();
+    defer,scope(cs) EndShaderMode();
 }
 
-PushBlendMode :: (mode: s32) #expand {
+PushBlendMode :: (mode: s32, cs := #scope_caller) {
     BeginBlendMode(mode);
-    `defer EndBlendMode();
+    defer,scope(cs) EndBlendMode();
 }
