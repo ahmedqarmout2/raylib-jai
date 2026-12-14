@@ -21,6 +21,7 @@ System      :: #import "System";
 
 String_Builder   :: Basic.String_Builder;
 Table            :: Hash_Table.Table;
+for_expansion    :: Hash_Table.for_expansion;
 print            :: Basic.print;
 print_to_builder :: Basic.print_to_builder;
 
@@ -34,12 +35,13 @@ Command_Options :: struct {
 
     compile_audio_examples    : bool = false;
     compile_core_examples     : bool = false;
+    compile_games_examples    : bool = false;
     compile_models_examples   : bool = false;
+    compile_others_examples   : bool = false;
     compile_shaders_examples  : bool = false;
     compile_shapes_examples   : bool = false;
     compile_text_examples     : bool = false;
     compile_textures_examples : bool = false;
-    compile_games_examples    : bool = false;
     compile_specific_examples : []string = .[];
 }
 
@@ -114,14 +116,15 @@ read_command_line_options :: () -> Command_Options {
         }
 
         if (arg == "--compile_all_examples") {
-            command_options.compile_audio_examples = true;
-            command_options.compile_core_examples = true;
-            command_options.compile_models_examples = true;
-            command_options.compile_shaders_examples = true;
-            command_options.compile_shapes_examples = true;
-            command_options.compile_text_examples = true;
+            command_options.compile_audio_examples    = true;
+            command_options.compile_core_examples     = true;
+            command_options.compile_games_examples    = true;
+            command_options.compile_models_examples   = true;
+            command_options.compile_others_examples   = true;
+            command_options.compile_shaders_examples  = true;
+            command_options.compile_shapes_examples   = true;
+            command_options.compile_text_examples     = true;
             command_options.compile_textures_examples = true;
-            command_options.compile_games_examples = true;
             continue;
         }
 
@@ -135,8 +138,18 @@ read_command_line_options :: () -> Command_Options {
             continue;
         }
 
+        if (arg == "--compile_games_examples") {
+            command_options.compile_games_examples = true;
+            continue;
+        }
+
         if (arg == "--compile_models_examples") {
             command_options.compile_models_examples = true;
+            continue;
+        }
+
+        if (arg == "--compile_others_examples") {
+            command_options.compile_others_examples = true;
             continue;
         }
 
@@ -157,11 +170,6 @@ read_command_line_options :: () -> Command_Options {
 
         if (arg == "--compile_textures_examples") {
             command_options.compile_textures_examples = true;
-            continue;
-        }
-
-        if (arg == "--compile_games_examples") {
-            command_options.compile_games_examples = true;
             continue;
         }
 
@@ -208,12 +216,13 @@ print_help_text :: () {
     print("        --compile_all_examples              Compile all examples\n");
     print("        --compile_audio_examples            Compile audio examples\n");
     print("        --compile_core_examples             Compile core examples\n");
+    print("        --compile_games_examples            Compile games examples\n");
     print("        --compile_models_examples           Compile models examples\n");
+    print("        --compile_others_examples           Compile others examples\n");
     print("        --compile_shaders_examples          Compile shaders examples\n");
     print("        --compile_shapes_examples           Compile shapes examples\n");
     print("        --compile_text_examples             Compile text examples\n");
     print("        --compile_textures_examples         Compile textures examples\n");
-    print("        --compile_games_examples            Compile games examples\n");
     print("        --compile_specific_examples         Compile a list of comma-separated examples. For example: snake,core_basic_window,text_3d_drawing\n");
 }
 

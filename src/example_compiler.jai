@@ -95,6 +95,10 @@ MODELS_EXAMPLES :: string.[
     "models_yaw_pitch_roll"
 ];
 
+OTHERS_EXAMPLES :: string.[
+    "others_push_drawing"
+];
+
 SHADERS_EXAMPLES :: string.[
     "shaders_ascii_rendering",
     "shaders_basic_lighting",
@@ -238,14 +242,6 @@ TEXTURES_EXAMPLES :: string.[
     "textures_to_image"
 ];
 
-// Even values are names
-// Odd values are entry points
-GAMES :: string.[
-    "cat_vs_roomba",  "examples/games/cat_vs_roomba/src",
-    "snake",          "examples/games/classics/src",
-    "space_invaders", "examples/games/classics/src"
-];
-
 Examples_Report :: struct {
     total  : int = 0;
     passed : int = 0;
@@ -255,12 +251,13 @@ Examples_Report :: struct {
 compile_examples :: (command_options: Command_Options) {
     compile_examples := command_options.compile_audio_examples ||
         command_options.compile_core_examples ||
+        command_options.compile_games_examples ||
         command_options.compile_models_examples ||
+        command_options.compile_others_examples ||
         command_options.compile_shaders_examples ||
         command_options.compile_shapes_examples ||
         command_options.compile_text_examples ||
         command_options.compile_textures_examples ||
-        command_options.compile_games_examples ||
         command_options.compile_specific_examples.count > 0;
 
     print_dotted_line("", "", "-");
@@ -279,38 +276,32 @@ compile_examples :: (command_options: Command_Options) {
         return;
     }
 
-    if (command_options.compile_specific_examples.count > 0) {
-        for specific_example: command_options.compile_specific_examples {
-            for e: AUDIO_EXAMPLES    if specific_example == e compile_file(command_options, *report, "[AUDIO]",    "examples/audio",    e);
-            for e: CORE_EXAMPLES     if specific_example == e compile_file(command_options, *report, "[CORE]",     "examples/core",     e);
-            for i: 0..GAMES.count-1 {
-                defer i += 1;
+    // populate games table
+    games: Table(string, string);
+    defer Hash_Table.deinit(*games);
 
-                if specific_example == GAMES[i] compile_file(command_options, *report, "[GAMES]", GAMES[i + 1], GAMES[i]);
-            }
-            for e: MODELS_EXAMPLES   if specific_example == e compile_file(command_options, *report, "[MODELS]",   "examples/models",   e);
-            for e: SHADERS_EXAMPLES  if specific_example == e compile_file(command_options, *report, "[SHADERS]",  "examples/shaders",  e);
-            for e: SHAPES_EXAMPLES   if specific_example == e compile_file(command_options, *report, "[SHAPES]",   "examples/shapes",   e);
-            for e: TEXT_EXAMPLES     if specific_example == e compile_file(command_options, *report, "[TEXT]",     "examples/text",     e);
-            for e: TEXTURES_EXAMPLES if specific_example == e compile_file(command_options, *report, "[TEXTURES]", "examples/textures", e);
-        }
-        return;
-    }
+    Hash_Table.table_add(*games, "cat_vs_roomba",  "examples/games/cat_vs_roomba/src");
+    Hash_Table.table_add(*games, "snake",          "examples/games/classics/src");
+    Hash_Table.table_add(*games, "space_invaders", "examples/games/classics/src");
 
-    if (command_options.compile_audio_examples)    for AUDIO_EXAMPLES    compile_file(command_options, *report, "[AUDIO]",    "examples/audio",    it);
-    if (command_options.compile_core_examples)     for CORE_EXAMPLES     compile_file(command_options, *report, "[CORE]",     "examples/core",     it);
-    if (command_options.compile_games_examples) {
-        for GAMES {
-            defer it_index += 1;
+    for AUDIO_EXAMPLES    if (command_options.compile_audio_examples    || is_specific(command_options, it)) compile_file(command_options, *report, "[AUDIO]",    "examples/audio",    it);
+    for CORE_EXAMPLES     if (command_options.compile_core_examples     || is_specific(command_options, it)) compile_file(command_options, *report, "[CORE]",     "examples/core",     it);
+    for path, it: games   if (command_options.compile_games_examples    || is_specific(command_options, it)) compile_file(command_options, *report, "[GAMES]",    path,                it);
+    for MODELS_EXAMPLES   if (command_options.compile_models_examples   || is_specific(command_options, it)) compile_file(command_options, *report, "[MODELS]",   "examples/models",   it);
+    for OTHERS_EXAMPLES   if (command_options.compile_others_examples   || is_specific(command_options, it)) compile_file(command_options, *report, "[OTHERS]",   "examples/others",   it);
+    for SHADERS_EXAMPLES  if (command_options.compile_shaders_examples  || is_specific(command_options, it)) compile_file(command_options, *report, "[SHADERS]",  "examples/shaders",  it);
+    for SHAPES_EXAMPLES   if (command_options.compile_shapes_examples   || is_specific(command_options, it)) compile_file(command_options, *report, "[SHAPES]",   "examples/shapes",   it);
+    for TEXT_EXAMPLES     if (command_options.compile_text_examples     || is_specific(command_options, it)) compile_file(command_options, *report, "[TEXT]",     "examples/text",     it);
+    for TEXTURES_EXAMPLES if (command_options.compile_textures_examples || is_specific(command_options, it)) compile_file(command_options, *report, "[TEXTURES]", "examples/textures", it);
+}
 
-            compile_file(command_options, *report, "[GAMES]", GAMES[it_index + 1], GAMES[it_index]);
+is_specific :: (command_options: Command_Options, example: string) -> bool {
+    for specific_example: command_options.compile_specific_examples {
+        if specific_example == example {
+            return true;
         }
     }
-    if (command_options.compile_models_examples)   for MODELS_EXAMPLES   compile_file(command_options, *report, "[MODELS]",   "examples/models",   it);
-    if (command_options.compile_shaders_examples)  for SHADERS_EXAMPLES  compile_file(command_options, *report, "[SHADERS]",  "examples/shaders",  it);
-    if (command_options.compile_shapes_examples)   for SHAPES_EXAMPLES   compile_file(command_options, *report, "[SHAPES]",   "examples/shapes",   it);
-    if (command_options.compile_text_examples)     for TEXT_EXAMPLES     compile_file(command_options, *report, "[TEXT]",     "examples/text",     it);
-    if (command_options.compile_textures_examples) for TEXTURES_EXAMPLES compile_file(command_options, *report, "[TEXTURES]", "examples/textures", it);
+    return false;
 }
 
 compile_file :: (command_options: Command_Options, report: *Examples_Report, output_prefix: string, file_path: string, file_name: string) {
